@@ -105,9 +105,13 @@ app.use('/api/directives',    directiveRoutes);
 app.use('/api/manpower-plan', manpowerPlanRoutes);
 app.use('/api/hiring',        hiringRoutes);
 
-// Reliable Health Check Endpoint for Render and monitoring
-app.get('/api/health', async (_req, res) => {
-  let dbStatus = 'connected';
+// Reliable Health Check Endpoint for Render and monitoring.
+// Render calls this every few seconds, so by default it does NOT query the database:
+// that lets the Neon database sleep when nobody is using the app (saves compute hours).
+// Add ?db=1 (the "Test connection" buttons do) to also check the database.
+app.get('/api/health', async (req, res) => {
+  const checkDb = req.query.db === '1' || req.query.db === 'true';
+  let dbStatus = checkDb ? 'connected' : 'not-checked';
   let dbEngine = 'PostgreSQL';
 
   if (process.env.DATABASE_URL) {
@@ -118,15 +122,17 @@ app.get('/api/health', async (_req, res) => {
     }
   }
 
-  try {
-    // Non-destructive probe verifying active database connectivity
-    await prisma.$queryRaw`SELECT 1`;
-  } catch (err) {
-    dbStatus = 'disconnected';
-    console.error('Database health check probe failed:', err.message);
+  if (checkDb) {
+    try {
+      // Non-destructive probe verifying active database connectivity
+      await prisma.$queryRaw`SELECT 1`;
+    } catch (err) {
+      dbStatus = 'disconnected';
+      console.error('Database health check probe failed:', err.message);
+    }
   }
 
-  const isHealthy = dbStatus === 'connected';
+  const isHealthy = dbStatus !== 'disconnected';
 
   return res.status(isHealthy ? 200 : 503).json({
     status: isHealthy ? 'ok' : 'degraded',
