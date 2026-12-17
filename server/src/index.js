@@ -31,6 +31,7 @@ const recruitmentRoutes  = require('./routes/recruitment');
 const directiveRoutes    = require('./routes/directives');
 const manpowerPlanRoutes = require('./routes/manpowerPlan');
 const hiringRoutes       = require('./routes/hiring');
+const hiringTrackerRoutes = require('./routes/hiringTracker');
 
 const app = express();
 const server = http.createServer(app);
@@ -104,6 +105,7 @@ app.use('/api/recruitment',   recruitmentRoutes);
 app.use('/api/directives',    directiveRoutes);
 app.use('/api/manpower-plan', manpowerPlanRoutes);
 app.use('/api/hiring',        hiringRoutes);
+app.use('/api/hiring-tracker', hiringTrackerRoutes);
 
 // Reliable Health Check Endpoint for Render and monitoring.
 // Render calls this every few seconds, so by default it does NOT query the database.

@@ -342,3 +342,38 @@ model HiringAudit {
   @@index([positionId])
   @@index([entity, field])
 }
+
+// ---------------- CANDIDATE HIRING TRACKER (separate from Candidate Tracking above) ----------------
+// One row per person from the "Manpower List" Excel: joined, offer sent, 2nd wave, offer to send,
+// on hold, reserve... Not linked to HiringPosition / HiringCandidate, so the existing tracking is untouched.
+model HiringTrackerCandidate {
+  id                  Int       @id @default(autoincrement())
+  empCode             String?
+  name                String
+  gender              String?
+  department          String?
+  designation         String?   // role
+  category            String    @default("staff")         // staff | worker | expat
+  status              String    @default("offer_to_send") // joined | offer_sent | second_wave | offer_to_send | on_hold | not_to_appoint | reserve | rejected
+  remark              String?
+  workLocation        String?   // e.g. Factory, Chennai office, Training in Vietnam
+  country             String?   // expats (TW, VN, CN, HK)
+  joiningDate         DateTime? // actual date of joining
+  expectedJoiningDate DateTime?
+  interviewDate       DateTime?
+  qualification       String?
+  experience          String?
+  village             String?
+  phone               String?
+  sourceSheet         String?   // Excel sheet the row came from
+  sourceRow           Int?
+  createdById         Int?
+  updatedBy           String?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  @@index([status])
+  @@index([category])
+  @@index([designation])
+  @@index([department])
+}
