@@ -13,6 +13,8 @@ const IS_LOCAL_WEB = Platform.OS === 'web' && typeof window !== 'undefined' && !
 export const LOCAL_DEV_URL    = IS_LOCAL_WEB ? `http://${window.location.hostname}:4000` : 'http://192.168.31.177:4000';
 export const DEFAULT_SERVER_URL = IS_LOCAL_WEB ? LOCAL_DEV_URL : (CLOUD_SERVER_URL || LOCAL_DEV_URL);
 const STORAGE_KEY = '@workspace_c26_server_url';
+// Earlier backend addresses; a saved one is replaced by CLOUD_SERVER_URL when the app starts
+const OLD_CLOUD_SERVER_URLS = ['https://workspace-c26-api.onrender.com'];
 
 let AsyncStorage = null;
 try {
@@ -59,7 +61,12 @@ export async function saveServerUrl(url) {
 export async function loadSavedServerUrl() {
   try {
     if (AsyncStorage?.getItem) {
-      const saved = await AsyncStorage.getItem(STORAGE_KEY);
+      let saved = await AsyncStorage.getItem(STORAGE_KEY);
+      // The backend moved: a phone that saved the old address is switched to the new one
+      if (saved && CLOUD_SERVER_URL && OLD_CLOUD_SERVER_URLS.includes(sanitizeUrl(saved))) {
+        saved = CLOUD_SERVER_URL;
+        await AsyncStorage.setItem(STORAGE_KEY, sanitizeUrl(saved));
+      }
       // On local web, an old saved cloud URL would point at a server without the newest code — prefer local
       if (saved && saved.trim() && !(IS_LOCAL_WEB && CLOUD_SERVER_URL && sanitizeUrl(saved) === sanitizeUrl(CLOUD_SERVER_URL))) {
         currentServerUrl = sanitizeUrl(saved);

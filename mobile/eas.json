@@ -10,7 +10,7 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://workspace-c26-api.onrender.com"
+        "EXPO_PUBLIC_API_URL": "https://workspace-c26-api-6o6f.onrender.com"
       }
     },
     "preview-apk": {
@@ -19,7 +19,7 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://workspace-c26-api.onrender.com"
+        "EXPO_PUBLIC_API_URL": "https://workspace-c26-api-6o6f.onrender.com"
       }
     },
     "production": {
@@ -27,7 +27,7 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://workspace-c26-api.onrender.com"
+        "EXPO_PUBLIC_API_URL": "https://workspace-c26-api-6o6f.onrender.com"
       }
     }
   }
