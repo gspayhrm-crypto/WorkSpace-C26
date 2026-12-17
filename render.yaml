@@ -12,7 +12,12 @@ services:
         value: production
       - key: JWT_SECRET
         generateValue: true
+      # OLD: DATABASE_URL pointed at Neon (...neon.tech/neondb?sslmode=require)
+      # NEW: Supabase transaction pooler URL (port 6543, ?pgbouncer=true&connection_limit=1)
       - key: DATABASE_URL
+        sync: false
+      # Supabase session pooler URL (port 5432), used by prisma db push / migrate
+      - key: DIRECT_URL
         sync: false
       - key: CLIENT_URL
         sync: false

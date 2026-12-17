@@ -2,9 +2,21 @@ generator client {
   provider = "prisma-client-js"
 }
 
+// ---- OLD: Neon PostgreSQL (kept for reference; switched to Supabase in Dec 2026) ----
+// datasource db {
+//   provider = "postgresql"
+//   url      = env("DATABASE_URL") // Neon pooled URL (...neon.tech/neondb?sslmode=require)
+// }
+
+// ---- NEW: Supabase PostgreSQL ----
+// DATABASE_URL = Supabase transaction pooler (port 6543) + ?pgbouncer=true&connection_limit=1
+//                used by the running app.
+// DIRECT_URL   = Supabase session pooler or direct connection (port 5432)
+//                used by `prisma db push` / `prisma migrate`.
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 model User {
