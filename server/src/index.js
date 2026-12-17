@@ -106,17 +106,21 @@ app.use('/api/manpower-plan', manpowerPlanRoutes);
 app.use('/api/hiring',        hiringRoutes);
 
 // Reliable Health Check Endpoint for Render and monitoring.
-// Render calls this every few seconds, so by default it does NOT query the database:
-// that lets the Neon database sleep when nobody is using the app (saves compute hours).
+// Render calls this every few seconds, so by default it does NOT query the database.
+// OLD (Neon): this let the Neon database sleep when nobody was using the app (saved compute hours).
+// NEW (Supabase): the database is always on; skipping the query just keeps health checks cheap.
 // Add ?db=1 (the "Test connection" buttons do) to also check the database.
 app.get('/api/health', async (req, res) => {
   const checkDb = req.query.db === '1' || req.query.db === 'true';
   let dbStatus = checkDb ? 'connected' : 'not-checked';
   let dbEngine = 'PostgreSQL';
+  let dbProvider = 'unknown';
 
   if (process.env.DATABASE_URL) {
     if (process.env.DATABASE_URL.startsWith('postgres')) {
       dbEngine = 'PostgreSQL';
+      // OLD: if (process.env.DATABASE_URL.includes('neon.tech')) dbProvider = 'Neon';
+      if (process.env.DATABASE_URL.includes('supabase.')) dbProvider = 'Supabase';
     } else if (process.env.DATABASE_URL.startsWith('file:')) {
       dbEngine = 'SQLite';
     }
@@ -143,6 +147,7 @@ app.get('/api/health', async (req, res) => {
     database: {
       status: dbStatus,
       engine: dbEngine,
+      provider: dbProvider,
     },
     realtime: 'socket.io-enabled',
     environment: process.env.NODE_ENV || 'development',
